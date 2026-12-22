@@ -2,9 +2,14 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
 
 import PsButton from "src/components/common/PsButton";
-import { DeleteOutlinedIcon, EditNoteIcon } from "src/components/icons";
+import {
+  DeleteOutlinedIcon,
+  EditNoteIcon,
+  ShareIcon,
+} from "src/components/icons";
 import {
   RECIPES_PHOTOS_COLLECTION_NAME,
   QUERY_KEYS,
@@ -19,7 +24,12 @@ import useUploadFiles from "src/hooks/useUploadFiles";
 
 import { ownerSectionStyles as styles } from "src/components/styles/recipeDetails.styles";
 
-const OwnerSection = ({ owner, documentId, imageURL }: IOwnerSection) => {
+const OwnerSection = ({
+  owner,
+  documentId,
+  imageURL,
+  title,
+}: IOwnerSection) => {
   const { removeRecipe } = useRecipesDatabase();
   const { deleteFileHandler } = useUploadFiles(RECIPES_PHOTOS_COLLECTION_NAME);
   const { checkOwnership } = useAuthContext();
@@ -28,6 +38,74 @@ const OwnerSection = ({ owner, documentId, imageURL }: IOwnerSection) => {
   const queryClient = useQueryClient();
   const editRecipeHandler = () => {
     navigate(URLS.EDIT_RECIPE(documentId));
+  };
+  const shareRecipeHandler = async () => {
+    const recipeUrl = window.location.href;
+    let sharePromise: Promise<void> | undefined;
+    let shareError: unknown;
+
+    if (typeof navigator.share === "function") {
+      try {
+        sharePromise = navigator.share({ title, url: recipeUrl });
+      } catch (error) {
+        shareError = error;
+      }
+    }
+
+    const copyPromise = navigator.clipboard
+      ? navigator.clipboard.writeText(recipeUrl).then(
+          () => true,
+          (error: unknown) => {
+            console.error("Error copying recipe URL:", error);
+            return false;
+          },
+        )
+      : Promise.resolve(false);
+
+    if (!sharePromise) {
+      const copied = await copyPromise;
+      if (shareError) {
+        console.error("Error sharing recipe:", shareError);
+        toast.error(
+          copied
+            ? "Nu s-a putut deschide distribuirea nativă. Linkul a fost copiat."
+            : "Nu s-a putut deschide distribuirea nativă sau copia linkul.",
+        );
+      } else {
+        toast.error(
+          copied
+            ? "Distribuirea nativă nu este disponibilă. Linkul a fost copiat."
+            : "Distribuirea nativă și copierea linkului nu sunt disponibile.",
+        );
+      }
+      return;
+    }
+
+    try {
+      await sharePromise;
+      const copied = await copyPromise;
+      toast.info(
+        copied
+          ? "Linkul rețetei a fost copiat."
+          : "Meniul de distribuire s-a deschis, dar linkul nu a putut fi copiat.",
+      );
+    } catch (error) {
+      const wasCancelled =
+        error instanceof Error && error.name === "AbortError";
+      if (!wasCancelled) {
+        console.error("Error sharing recipe:", error);
+      }
+      const copied = await copyPromise;
+      toast.error(
+        copied
+          ? wasCancelled
+            ? "Distribuirea a fost anulată. Linkul a fost copiat."
+            : "Nu s-a putut deschide distribuirea nativă. Linkul a fost copiat."
+          : wasCancelled
+            ? "Distribuirea a fost anulată, iar linkul nu a putut fi copiat."
+            : "Nu s-a putut deschide distribuirea nativă sau copia linkul.",
+      );
+    }
   };
   const deleteRecipeHandler = async () => {
     try {
@@ -44,7 +122,9 @@ const OwnerSection = ({ owner, documentId, imageURL }: IOwnerSection) => {
       navigate(URLS.HOME);
     } catch (error) {
       console.error("Error deleting recipe:", error);
-      // Handle error, maybe show a toast or something
+      toast.error(
+        "A apărut o eroare la ștergerea rețetei. Te rugăm să încerci din nou.",
+      );
     }
   };
   const haveFullAccess = checkOwnership(owner.userID);
@@ -74,6 +154,16 @@ const OwnerSection = ({ owner, documentId, imageURL }: IOwnerSection) => {
           </PsButton>
         </>
       )}
+      <Box display="flex" flexDirection="column" alignItems="center">
+        <PsButton
+          variant="outlined"
+          color="transparent"
+          ariaLabel="Distribuie rețeta"
+          onClick={shareRecipeHandler}
+        >
+          <ShareIcon />
+        </PsButton>
+      </Box>
       <DialogBox
         title="Confirmare ștergere"
         confirmLabel="Șterge"

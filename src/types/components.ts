@@ -103,6 +103,7 @@ export interface IOwnerSection {
   owner: RecipeAuthor;
   documentId: string;
   imageURL: ImageURL[];
+  title: string;
 }
 
 export interface IImageCarousel {

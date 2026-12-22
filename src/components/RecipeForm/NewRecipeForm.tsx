@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "react-toastify";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 
@@ -138,49 +139,60 @@ const NewRecipeForm = () => {
   }, [setDisplayedRecipe]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data: FormValues) => {
-    const recipeCategory = data.category;
-    const updatedAuthor = {
-      userID: currentUser?.userID || "",
-      displayName: currentUser?.displayName || "",
-      photoURL: currentUser?.photoURL || "",
-    };
+    try {
+      const recipeCategory = data.category;
+      const updatedAuthor = {
+        userID: currentUser?.userID || "",
+        displayName: currentUser?.displayName || "",
+        photoURL: currentUser?.photoURL || "",
+      };
 
-    const payload = {
-      ...data,
-      createdAt: new Date(),
-      author: updatedAuthor,
-    };
+      const payload = {
+        ...data,
+        createdAt: new Date(),
+        author: updatedAuthor,
+      };
 
-    if (
-      recipeCategory &&
-      dirtyFields.category &&
-      !defaultCategories.includes(recipeCategory)
-    ) {
-      await updateSettingsCollectionData(
-        APP_SETTINGS.CATEGORIES,
-        data.category,
-      );
-    }
+      if (
+        recipeCategory &&
+        dirtyFields.category &&
+        !defaultCategories.includes(recipeCategory)
+      ) {
+        await updateSettingsCollectionData(
+          APP_SETTINGS.CATEGORIES,
+          data.category,
+        );
+      }
 
-    if (isEditMode) {
-      const payload = pickDirtyFields<FormValues>(
-        data,
-        dirtyFields as Partial<Record<keyof FormValues, boolean>>,
-      ) as Partial<IRecipe>;
+      if (isEditMode) {
+        const payload = pickDirtyFields<FormValues>(
+          data,
+          dirtyFields as Partial<Record<keyof FormValues, boolean>>,
+        ) as Partial<IRecipe>;
 
-      if (!Object.keys(payload).length) {
-        navigate(URLS.RECIPE_DETAILS(displayedRecipe?.id || ""));
+        if (!Object.keys(payload).length) {
+          navigate(URLS.RECIPE_DETAILS(displayedRecipe?.id || ""));
+          return;
+        }
+
+        await updateRecipeMutation.mutateAsync({
+          recipeId: displayedRecipe?.id || "",
+          payload,
+        });
+        toast.success("Modificările rețetei au fost salvate cu succes.");
         return;
       }
 
-      await updateRecipeMutation.mutateAsync({
-        recipeId: displayedRecipe?.id || "",
-        payload,
-      });
-      return;
+      await createRecipeMutation.mutateAsync(payload);
+      toast.success("Rețeta a fost salvată cu succes.");
+    } catch (error) {
+      console.error("Error saving recipe:", error);
+      toast.error(
+        isEditMode
+          ? "Nu s-au putut salva modificările rețetei. Te rugăm să încerci din nou."
+          : "Nu s-a putut salva rețeta. Te rugăm să încerci din nou.",
+      );
     }
-
-    await createRecipeMutation.mutateAsync(payload);
   };
 
   if (isSettingsLoading) return <LoadingPlaceholder />;

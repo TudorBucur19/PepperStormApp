@@ -7,6 +7,7 @@ export const ingredientSchema = z.object({
     .string()
     .min(1, "Selectează unitatea de măsură")
     .refine((v) => v !== "", { message: "Selectează unitatea de măsură" }),
+  optional: z.boolean().optional(),
 });
 
 export const recipeDetailsSchema = z.object({

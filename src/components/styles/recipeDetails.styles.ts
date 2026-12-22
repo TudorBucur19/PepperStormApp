@@ -89,6 +89,16 @@ export const ingredientsListStyles = {
     fontWeight: 700,
     textTransform: "uppercase",
   },
+  listLegend: {
+    fontSize: "0.75rem",
+    color: "text.secondary",
+    mt: 1,
+    display: "flex",
+    alignItems: "center",
+    paddingTop: "0.5rem",
+    marginTop: "2.5rem",
+    borderTop: "0.3px solid #254a5d4d",
+  },
 };
 
 export const recipeHeaderStyles = {
@@ -142,6 +152,8 @@ export const recipeMethodStyles = {
 export const ownerSectionStyles = {
   actionsContainer: {
     display: "flex",
+    width: "100%",
+    justifyContent: "flex-end",
     gap: 2,
     alignItems: "center",
   },

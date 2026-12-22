@@ -31,7 +31,14 @@ const IngredientsSection = () => {
           variant="outlined"
           color="transparent"
           startIcon={<AddIcon />}
-          onClick={() => append({ ingredient: "", quantity: "", measure: "" })}
+          onClick={() =>
+            append({
+              ingredient: "",
+              quantity: "",
+              measure: "",
+              optional: false,
+            })
+          }
         >
           Adaugă ingredient
         </PsButton>

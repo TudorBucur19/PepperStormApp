@@ -89,7 +89,12 @@ const RecipeHeader = ({
           ))}
       </Box>
       <Divider orientation="horizontal" flexItem />
-      <OwnerSection owner={owner} documentId={documentId} imageURL={imageURL} />
+      <OwnerSection
+        owner={owner}
+        documentId={documentId}
+        imageURL={imageURL}
+        title={title}
+      />
     </Box>
   );
 };

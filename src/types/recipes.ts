@@ -2,6 +2,7 @@ export type IIngredient = {
   ingredient: string;
   quantity: string;
   measure: string;
+  optional?: boolean;
 };
 
 export type RecipeAuthor = {

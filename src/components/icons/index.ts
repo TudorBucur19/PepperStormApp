@@ -24,3 +24,4 @@ export { default as ExpandMoreIcon } from "@mui/icons-material/ExpandMore";
 export { default as ShareIcon } from "@mui/icons-material/Share";
 export { default as SendIcon } from "@mui/icons-material/Send";
 export { default as AddTaskIcon } from "@mui/icons-material/AddTask";
+export { default as StarHalfIcon } from "@mui/icons-material/StarHalf";

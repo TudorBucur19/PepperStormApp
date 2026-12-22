@@ -4,6 +4,8 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 
@@ -87,6 +89,12 @@ const IngredientsForm = ({ index, remove }: IIngredientsForm) => {
         </Box>
       </Box>
       <Box sx={styles.buttonsContainer}>
+        <FormControlLabel
+          control={
+            <Checkbox {...register(`recipeIngredients.${index}.optional`)} />
+          }
+          label="Opțional"
+        />
         <PsButton
           variant="outlined"
           color="danger"
